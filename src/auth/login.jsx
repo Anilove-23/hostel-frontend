@@ -33,11 +33,13 @@ function Login() {
   const [error, setError] = useState("");
   const [sessionConflict, setSessionConflict] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [otpPending, setOtpPending] = useState(false);
-  const [otpRole, setOtpRole] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpCountdown, setOtpCountdown] = useState(0);
+  // [OTP DISABLED]
+  // const [otpPending, setOtpPending] = useState(false);
+  // const [otpRole, setOtpRole] = useState("");
+  // const [otp, setOtp] = useState("");
+  // const [otpCountdown, setOtpCountdown] = useState(0);
 
+  /* [OTP DISABLED]
   useEffect(() => {
     if (!otpPending || otpCountdown <= 0) return;
 
@@ -47,13 +49,12 @@ function Login() {
 
     return () => window.clearTimeout(timer);
   }, [otpPending, otpCountdown]);
+  */
 
   /* ================= HANDLE CHANGE ================= */
   const handleChange = (e) => {
     if (e.target.name === "email" || e.target.name === "password") {
-      setOtpPending(false);
-      setOtp("");
-      setOtpCountdown(0);
+      // [OTP DISABLED] setOtpPending(false); setOtp(""); setOtpCountdown(0);
       setSessionConflict(null);
     }
 
@@ -106,6 +107,7 @@ function Login() {
           }),
         })) || {};
 
+      /* [OTP DISABLED]
       if (data?.success && data?.message === "OTP generated") {
         setOtpPending(true);
         setOtpRole("student");
@@ -114,6 +116,7 @@ function Login() {
         setError("");
         return { requiresOtp: true };
       }
+      */
 
       if (data?.user) {
         persistAuth(data);
@@ -154,6 +157,7 @@ function Login() {
     }
   };
 
+  /* [OTP DISABLED]
   const handleVerifyOtp = async (e, forceLogout = false) => {
     if (e) e.preventDefault();
 
@@ -215,19 +219,16 @@ function Login() {
       setLoading(false);
     }
   };
+  */
 
   const handleForceSwitchAccount = async () => {
-    if (otpPending) {
-      await handleVerifyOtp(null, true);
-    } else {
-      try {
-        setLoading(true);
-        await submitLoginRequest(true);
-      } catch (err) {
-        setError(err.message || "Failed to switch accounts");
-      } finally {
-        setLoading(false);
-      }
+    try {
+      setLoading(true);
+      await submitLoginRequest(true);
+    } catch (err) {
+      setError(err.message || "Failed to switch accounts");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -381,6 +382,7 @@ function Login() {
 
           </select> */}
 
+          {/* [OTP DISABLED]
           {otpPending && (
             <div className="mb-5">
               <input
@@ -417,22 +419,21 @@ function Login() {
               </div>
             </div>
           )}
+          */}
 
           {/* BUTTON */}
 
-          {!otpPending && (
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
-            >
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
+          >
 
-              {loading
-                ? "Logging in..."
-                : "Login"}
+            {loading
+              ? "Logging in..."
+              : "Login"}
 
-            </button>
-          )}
+          </button>
 
           {/* SIGNUP */}
 

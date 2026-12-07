@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
+import { broadcastSessionLogin } from "../utils/sessionSync";
 import {
   validateDepartmentRollNumber,
   validateStudentEmail,
@@ -10,8 +11,8 @@ import {
 function Signup() {
   const navigate = useNavigate();
 
-  // Multi-step form state: 1 = Email, 2 = OTP, 3 = Full Details
-  const [step, setStep] = useState(1);
+  // [OTP DISABLED] Direct single-step signup without OTP verification
+  // const [step, setStep] = useState(1);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -28,8 +29,9 @@ function Signup() {
     role: "student",
   });
 
-  const [otp, setOtp] = useState("");
-  const [registrationGrant, setRegistrationGrant] = useState("");
+  // [OTP DISABLED]
+  // const [otp, setOtp] = useState("");
+  // const [registrationGrant, setRegistrationGrant] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
@@ -62,6 +64,7 @@ function Signup() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  /* [OTP DISABLED]
   const handleSendOtp = async (e) => {
     e.preventDefault();
     if (!formData.email) {
@@ -116,12 +119,13 @@ function Signup() {
       setLoading(false);
     }
   };
+  */
 
   const handleFinalSignup = async (e) => {
     e.preventDefault();
 
     if (
-      !formData.name || !formData.password || !formData.confirmPassword ||
+      !formData.name || !formData.email || !formData.password || !formData.confirmPassword ||
       !formData.phone || !formData.hostel || !formData.room ||
       !formData.department || !formData.rollno || !formData.degree_type ||
       !formData.academic_year
@@ -157,7 +161,7 @@ function Signup() {
       const payload = {
         ...formData,
         role: "student",
-        registrationGrant,
+        // [OTP DISABLED] registrationGrant,
       };
 
       const data = await apiFetch("/api/auth/signup", {
@@ -173,6 +177,12 @@ function Signup() {
       localStorage.setItem("user", JSON.stringify(savedUser));
       localStorage.setItem("role", "student");
       localStorage.setItem("sessionId", data.sessionId);
+
+      broadcastSessionLogin({
+        role: "student",
+        user: savedUser,
+        sessionId: data.sessionId,
+      });
 
       navigate("/student");
     } catch (err) {
@@ -202,205 +212,167 @@ function Signup() {
 
           {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
-          {/* STEP 1: EMAIL */}
-          {step === 1 && (
-            <form onSubmit={handleSendOtp}>
-              <input
-                type="email"
-                name="email"
-                placeholder="College Email (rollno@nith.ac.in)"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
-              >
-                {loading ? "Sending..." : "Send OTP"}
-              </button>
-            </form>
-          )}
+          {/* [OTP DISABLED] Steps 1 & 2 (Email OTP) commented out; full form rendered directly */}
+          <form onSubmit={handleFinalSignup}>
+            <input
+              type="email"
+              name="email"
+              placeholder="College Email (rollno@nith.ac.in)"
+              value={formData.email}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
 
-          {/* STEP 2: OTP */}
-          {step === 2 && (
-            <form onSubmit={handleVerifyOtp}>
-              <p className="text-sm text-gray-600 mb-4">
-                OTP sent to <strong>{formData.email}</strong>
-              </p>
-              <input
-                type="text"
-                placeholder="Enter 6-digit OTP"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                maxLength={6}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
-              <button
-                type="submit"
-                disabled={loading || !otp}
-                className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
-              >
-                {loading ? "Verifying..." : "Verify OTP"}
-              </button>
-            </form>
-          )}
+            <input
+              type="text"
+              name="name"
+              placeholder="Full Name"
+              value={formData.name}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
 
-          {/* STEP 3: FULL FORM */}
-          {step === 3 && (
-            <form onSubmit={handleFinalSignup}>
-              <input
-                type="text"
-                name="name"
-                placeholder="Full Name"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
+            <input
+              type="tel"
+              name="phone"
+              placeholder="Phone Number"
+              value={formData.phone}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
 
-              <input
-                type="tel"
-                name="phone"
-                placeholder="Phone Number"
-                value={formData.phone}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
+            <select
+              name="department"
+              value={formData.department}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            >
+              <option value="">Select Department</option>
+              <option value="ARCHITECTURE">Architecture</option>
+              <option value="CHEMICAL ENGINEERING">Chemical Engineering</option>
+              <option value="CE">Civil Engineering</option>
+              <option value="CSE">Computer Science Engineering</option>
+              <option value="DUAL DEGREE CSE">Dual Degree CSE</option>
+              <option value="DUAL DEGREE ELECTRONICS">Dual Degree Electronics</option>
+              <option value="EE">Electrical Engineering</option>
+              <option value="ECE">Electronics & Communication Engineering</option>
+              <option value="ENGINEERING PHYSICS">Engineering Physics</option>
+              <option value="MNC">Mathematics & Computing</option>
+              <option value="MATERIAL SCIENCE">Material Science</option>
+              <option value="ME">Mechanical Engineering</option>
+            </select>
 
-              <select
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              >
-                <option value="">Select Department</option>
-                <option value="ARCHITECTURE">Architecture</option>
-                <option value="CHEMICAL ENGINEERING">Chemical Engineering</option>
-                <option value="CE">Civil Engineering</option>
-                <option value="CSE">Computer Science Engineering</option>
-                <option value="DUAL DEGREE CSE">Dual Degree CSE</option>
-                <option value="DUAL DEGREE ELECTRONICS">Dual Degree Electronics</option>
-                <option value="EE">Electrical Engineering</option>
-                <option value="ECE">Electronics & Communication Engineering</option>
-                <option value="ENGINEERING PHYSICS">Engineering Physics</option>
-                <option value="MNC">Mathematics & Computing</option>
-                <option value="MATERIAL SCIENCE">Material Science</option>
-                <option value="ME">Mechanical Engineering</option>
-              </select>
+            <input
+              type="text"
+              name="rollno"
+              placeholder="Roll Number (e.g., 22bcs001)"
+              value={formData.rollno}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
 
-              <input
-                type="text"
-                name="rollno"
-                placeholder="Roll Number (e.g., 22bcs001)"
-                value={formData.rollno}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
+            <select
+              name="degree_type"
+              value={formData.degree_type}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            >
+              <option value="">Select Degree Type</option>
+              <option value="B.Tech">B.Tech</option>
+              <option value="M.Tech">M.Tech</option>
+              <option value="B.Arch">B.Arch</option>
+              <option value="Dual Degree">Dual Degree</option>
+              <option value="PhD">PhD</option>
+            </select>
 
-              <select
-                name="degree_type"
-                value={formData.degree_type}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              >
-                <option value="">Select Degree Type</option>
-                <option value="B.Tech">B.Tech</option>
-                <option value="M.Tech">M.Tech</option>
-                <option value="B.Arch">B.Arch</option>
-                <option value="Dual Degree">Dual Degree</option>
-                <option value="PhD">PhD</option>
-              </select>
+            <select
+              name="academic_year"
+              value={formData.academic_year}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            >
+              <option value="">Select Year</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+              <option value="5">5th Year</option>
+            </select>
 
-              <select
-                name="academic_year"
-                value={formData.academic_year}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              >
-                <option value="">Select Year</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-                <option value="5">5th Year</option>
-              </select>
-
-              <select
-                name="hostel"
-                value={formData.hostel}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              >
-                <option value="">Select Hostel</option>
-                {NITH_HOSTELS.map((h) => (
-                  <option key={h.id || h.name} value={h.name}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                name="room"
-                value={formData.room}
-                onChange={handleChange}
-                disabled={!formData.hostel || loadingRooms}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e] disabled:bg-gray-100 disabled:text-gray-500"
-              >
-                <option value="">
-                  {!formData.hostel 
-                    ? "Select Hostel First" 
-                    : loadingRooms 
-                      ? "Loading Rooms..." 
-                      : "Select Room"}
+            <select
+              name="hostel"
+              value={formData.hostel}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            >
+              <option value="">Select Hostel</option>
+              {NITH_HOSTELS.map((h) => (
+                <option key={h.id || h.name} value={h.name}>
+                  {h.name}
                 </option>
-                {rooms.map((r) => (
-                  <option key={r.id} value={r.room_number}>
-                    {r.room_number} (Capacity: {r.capacity})
-                  </option>
-                ))}
-              </select>
+              ))}
+            </select>
 
+            <select
+              name="room"
+              value={formData.room}
+              onChange={handleChange}
+              disabled={!formData.hostel || loadingRooms}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e] disabled:bg-gray-100 disabled:text-gray-500"
+            >
+              <option value="">
+                {!formData.hostel 
+                  ? "Select Hostel First" 
+                  : loadingRooms 
+                    ? "Loading Rooms..." 
+                    : "Select Room"}
+              </option>
+              {rooms.map((r) => (
+                <option key={r.id} value={r.room_number}>
+                  {r.room_number} (Capacity: {r.max_capacity ?? r.capacity ?? "-"})
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={formData.password}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
+
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm Password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+            />
+
+            <div className="flex items-center mb-6">
               <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
+                type="checkbox"
+                id="privacy"
+                checked={acceptedPrivacy}
+                onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+                className="mr-2"
               />
+              <label htmlFor="privacy" className="text-sm text-gray-600">
+                I accept the Privacy Policy
+              </label>
+            </div>
 
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirm Password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className="w-full border border-gray-300 p-3 rounded-md mb-4 outline-none focus:border-[#5b0e0e]"
-              />
-
-              <div className="flex items-center mb-6">
-                <input
-                  type="checkbox"
-                  id="privacy"
-                  checked={acceptedPrivacy}
-                  onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-                  className="mr-2"
-                />
-                <label htmlFor="privacy" className="text-sm text-gray-600">
-                  I accept the Privacy Policy
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
-              >
-                {loading ? "Signing up..." : "Complete Signup"}
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#5b0e0e] hover:bg-[#741616] transition text-white py-3 rounded-md disabled:opacity-50"
+            >
+              {loading ? "Signing up..." : "Complete Signup"}
+            </button>
+          </form>
 
           <p className="text-center text-gray-600 mt-6">
             Already have an account?{" "}
