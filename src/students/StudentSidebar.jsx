@@ -15,11 +15,14 @@ export default function StudentSidebar() {
       });
     } catch (e) {
       console.error("Logout error", e);
+      window.alert(e.message || "Logout failed. Please try again.");
+      return;
     }
     broadcastSessionLogout();
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("role");
+    localStorage.removeItem("sessionId");
     window.location.href = "/login";
   };
 

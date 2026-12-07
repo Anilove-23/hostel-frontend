@@ -68,15 +68,17 @@ export default function Dashboard() {
             </button>
             
             <button 
-              onClick={() => navigate('/complaint')}
-              className="flex items-center gap-4 bg-white border border-gray-200 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-200 focus:ring-offset-2 text-gray-800 hover:border-gray-300"
+              type="button"
+              disabled
+              title="Complaints module coming soon"
+              className="flex items-center gap-4 bg-white border border-gray-200 p-6 rounded-3xl shadow-sm text-gray-500 opacity-75 cursor-not-allowed"
             >
-              <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center shrink-0 text-gray-600 border border-gray-100">
+              <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center shrink-0 text-gray-400 border border-gray-100">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
               </div>
               <div className="text-left">
                 <h3 className="text-lg font-bold">Register Complaint</h3>
-                <p className="text-gray-500 text-sm mt-1">Report maintenance or facility issues</p>
+                <p className="text-gray-400 text-sm mt-1">Maintenance portal coming soon</p>
               </div>
             </button>
           </div>

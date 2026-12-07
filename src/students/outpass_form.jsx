@@ -24,7 +24,8 @@ const INITIAL_FORM = {
 
 function getMinDateTime() {
   const d = new Date();
-  d.setHours(0, 0, 0, 0); // start of today
+  // Align to minutes (clear seconds/ms) so the min value matches datetime-local format
+  d.setSeconds(0, 0);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 }
@@ -103,8 +104,8 @@ export default function OutpassForm() {
           outpass_type: type,
           place_of_visit: requiresPlace ? form.place : "",
           purpose: form.purpose,
-          departure_datetime: form.departure,
-          arrival_datetime: form.arrival,
+          departure_datetime: form.departure ? new Date(form.departure).toISOString() : null,
+          arrival_datetime: form.arrival ? new Date(form.arrival).toISOString() : null,
           parent_contact: form.parent_contact,
           is_emergency: isEmergency,
         }),

@@ -17,7 +17,7 @@ function useAuth() {
 
     // Validate session with the backend via HttpOnly cookie
     apiFetch("/api/auth/me", { method: "GET" })
-      .then((data: any) => {
+      .then((data: { success?: boolean; user?: Record<string, unknown> }) => {
         if (!isMounted) return;
         if (data?.success && data?.user) {
           // Refresh the stored user data
@@ -46,7 +46,7 @@ function useAuth() {
           setAuthState("unauthenticated");
         }
       },
-      onLogin: (data: any) => {
+      onLogin: (data: { role?: string; user?: Record<string, unknown> }) => {
         if (isMounted && data?.role === "student") {
           localStorage.setItem("user", JSON.stringify({ ...data.user, role: "student" }));
           localStorage.setItem("role", "student");

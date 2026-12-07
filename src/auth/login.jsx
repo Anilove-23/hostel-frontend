@@ -66,6 +66,7 @@ function Login() {
   const persistAuth = (data) => {
     // Only store non-sensitive display data — tokens live in HttpOnly cookies set by the server
     localStorage.setItem("role", "student");
+    localStorage.setItem("sessionId", data.sessionId);
     localStorage.setItem(
       "user",
       JSON.stringify({

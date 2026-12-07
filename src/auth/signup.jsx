@@ -29,6 +29,7 @@ function Signup() {
   });
 
   const [otp, setOtp] = useState("");
+  const [registrationGrant, setRegistrationGrant] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
@@ -79,6 +80,7 @@ function Signup() {
         method: "POST",
         body: JSON.stringify({ email: formData.email, role: "student" }),
       });
+      setRegistrationGrant("");
       setStep(2);
     } catch (err) {
       console.error(err);
@@ -104,7 +106,8 @@ function Signup() {
         body: JSON.stringify({ email: formData.email, otp }),
       });
       
-      // If no error was thrown, it passed! Open the signup page.
+      if (!data.registrationGrant) throw new Error("Verification grant missing");
+      setRegistrationGrant(data.registrationGrant);
       setStep(3);
     } catch (err) {
       console.error(err);
@@ -154,7 +157,7 @@ function Signup() {
       const payload = {
         ...formData,
         role: "student",
-        otp: otp, // Pass it again in case the final register endpoint requires it
+        registrationGrant,
       };
 
       const data = await apiFetch("/api/auth/signup", {
@@ -169,6 +172,7 @@ function Signup() {
 
       localStorage.setItem("user", JSON.stringify(savedUser));
       localStorage.setItem("role", "student");
+      localStorage.setItem("sessionId", data.sessionId);
 
       navigate("/student");
     } catch (err) {
