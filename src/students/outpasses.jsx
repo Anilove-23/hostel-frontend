@@ -234,9 +234,11 @@ export default function OutpassLayout() {
                                 <StatusBadge status={o.status} />
                                 {o.status?.toLowerCase() === "approved" && (
                                   <div className="flex items-center gap-1 mt-1 text-[10px] font-bold">
+                                    {/* [HOSTEL GUARD DISABLED]
                                     <span className={`px-1.5 py-0.5 rounded ${(o.hostel_std_status === 'Out' || o.std_status === 'Out') ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700'}`}>
                                       Hostel: {(o.hostel_std_status === 'Out' || o.std_status === 'Out') ? 'Out' : (o.hostel_std_status || "In")}
                                     </span>
+                                    */}
                                     <span className={`px-1.5 py-0.5 rounded ${o.std_status === 'Out' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700'}`}>
                                       Gate: {o.std_status || "In"}
                                     </span>
@@ -336,7 +338,8 @@ function OutpassModal({ outpass, onClose }) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [cancelError, setCancelError] = useState("");
 
-  const isAlreadyOut = outpass.std_status === "Out" || outpass.hostel_std_status === "Out";
+  // [HOSTEL GUARD DISABLED] const isAlreadyOut = outpass.std_status === "Out" || outpass.hostel_std_status === "Out";
+  const isAlreadyOut = outpass.std_status === "Out";
   const canCancel = (outpass.status?.toLowerCase() === "pending" || outpass.status?.toLowerCase() === "approved") && outpass.is_active && !isAlreadyOut;
 
   const cancelMutation = useMutation({
@@ -475,7 +478,7 @@ function OutpassModal({ outpass, onClose }) {
               }
             />
             <Detail label="Status" value={outpass.status} />
-            <Detail label="Hostel Status" value={(outpass.hostel_std_status === 'Out' || outpass.std_status === 'Out') ? 'Outside Hostel' : 'Inside Hostel'} />
+            {/* [HOSTEL GUARD DISABLED] <Detail label="Hostel Status" value={(outpass.hostel_std_status === 'Out' || outpass.std_status === 'Out') ? 'Outside Hostel' : 'Inside Hostel'} /> */}
             <Detail label="Campus Gate Status" value={outpass.std_status === 'Out' ? 'Outside Campus' : 'Inside Campus'} />
           </div>
 
