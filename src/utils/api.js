@@ -69,7 +69,7 @@ export async function apiFetch(
 
   /* ================= AUTO LOGOUT on expired session ================= */
   const isAuthEndpoint =
-    (endpoint.startsWith("/api/auth/") && endpoint !== "/api/auth/me") ||
+    endpoint.startsWith("/api/auth/") ||
     endpoint.includes("/login") ||
     endpoint.includes("/send-otp") ||
     endpoint.includes("/verify");
@@ -83,7 +83,9 @@ export async function apiFetch(
         localStorage.removeItem('user');
         localStorage.removeItem('role');
         localStorage.removeItem('sessionId');
-        window.location.href = '/login';
+        if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") {
+          window.location.href = '/login';
+        }
         throw new Error('Session expired');
       }
     }
@@ -93,7 +95,9 @@ export async function apiFetch(
       localStorage.removeItem('user');
       localStorage.removeItem('role');
       localStorage.removeItem('sessionId');
-      window.location.href = "/login";
+      if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") {
+        window.location.href = "/login";
+      }
       throw new Error("Your session has expired. Redirecting to login...");
     }
 
@@ -103,6 +107,7 @@ export async function apiFetch(
       "Request failed"
     );
     err.data = data;
+    err.status = response.status;
     throw err;
   }
 

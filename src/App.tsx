@@ -28,6 +28,7 @@ function useAuth() {
           // Session invalid — clear stale data
           localStorage.removeItem("user");
           localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       })
@@ -36,6 +37,7 @@ function useAuth() {
         // Network error or 401 — check if local data exists as temporary fallback or mark unauthenticated
         localStorage.removeItem("user");
         localStorage.removeItem("role");
+        localStorage.removeItem("sessionId");
         setAuthState("unauthenticated");
       });
 
@@ -43,13 +45,17 @@ function useAuth() {
     const cleanupSync = initSessionSync({
       onLogout: () => {
         if (isMounted) {
+          localStorage.removeItem("user");
+          localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       },
-      onLogin: (data: { role?: string; user?: Record<string, unknown> }) => {
+      onLogin: (data: { role?: string; user?: Record<string, unknown>; sessionId?: string }) => {
         if (isMounted && data?.role === "student") {
           localStorage.setItem("user", JSON.stringify({ ...data.user, role: "student" }));
           localStorage.setItem("role", "student");
+          if (data.sessionId) localStorage.setItem("sessionId", data.sessionId);
           setAuthState("authenticated");
         }
       },
@@ -57,6 +63,7 @@ function useAuth() {
         if (isMounted) {
           localStorage.removeItem("user");
           localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       }

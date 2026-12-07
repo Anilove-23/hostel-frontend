@@ -14,9 +14,11 @@ export default function StudentSidebar() {
         method: "POST"
       });
     } catch (e) {
-      console.error("Logout error", e);
-      window.alert(e.message || "Logout failed. Please try again.");
-      return;
+      if (e?.status !== 401 && e?.status !== 403) {
+        console.error("Logout error", e);
+        window.alert(e.message || "Logout failed. Please try again.");
+        return;
+      }
     }
     broadcastSessionLogout();
     localStorage.removeItem("token");

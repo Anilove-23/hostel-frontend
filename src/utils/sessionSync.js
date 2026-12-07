@@ -71,13 +71,13 @@ export function initSessionSync({ onLogout, onRoleConflict, onLogin }) {
       } else {
         localStorage.removeItem("user");
         localStorage.removeItem("role");
+        localStorage.removeItem("sessionId");
         localStorage.removeItem("token");
         if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") {
           window.location.href = "/login";
         }
       }
     } else if (data.type === "AUTH_LOGIN") {
-      const currentRole = localStorage.getItem("role")?.toLowerCase();
       // If another tab logged in as a non-student (e.g. admin/warden/attendant), handle conflict
       if (data.role && data.role !== "student") {
         if (onRoleConflict) {
@@ -85,11 +85,12 @@ export function initSessionSync({ onLogout, onRoleConflict, onLogin }) {
         } else {
           localStorage.removeItem("user");
           localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           if (window.location.pathname !== "/login") {
             window.location.href = "/login";
           }
         }
-      } else if (data.role === "student" && currentRole !== "student") {
+      } else if (data.role === "student") {
         if (onLogin) {
           onLogin(data);
         }
